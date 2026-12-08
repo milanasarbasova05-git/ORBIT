@@ -1,22 +1,28 @@
-
 import { sectionData } from '../../constants/siteContent';
 import './Sections.css';
 
 function Sections({ sectionId, onBackHome }) {
   const content = sectionData[sectionId];
 
-  if (!content) {
-    return null;
-  }
+  const pageContent = content || {
+    eyebrow: 'ОШИБКА 404',
+    title: 'Страница не найдена',
+    description:
+      'К сожалению, такой страницы не существует. Возможно, адрес был введён неправильно.',
+  };
 
   return (
     <section className="sections">
-      <p className="sections-eyebrow">{content.eyebrow}</p>
+      <p className="sections-eyebrow">
+        {pageContent.eyebrow}
+      </p>
 
-      <h1 className="sections-title">{content.title}</h1>
+      <h1 className="sections-title">
+        {pageContent.title}
+      </h1>
 
       <p className="sections-description">
-        {content.description}
+        {pageContent.description}
       </p>
 
       <button

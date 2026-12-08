@@ -16,14 +16,14 @@ function App() {
   const currentSection =
     location.pathname === '/'
       ? 'home'
-      : location.pathname.replace('/', '');
+      : location.pathname.slice(1).split('/')[0];
 
   const handleSectionChange = (sectionId) => {
-    if (sectionId === 'home') {
-      navigate('/');
-    } else {
-      navigate(`/${sectionId}`);
-    }
+    navigate(sectionId === 'home' ? '/' : `/${sectionId}`);
+  };
+
+  const handleBackHome = () => {
+    navigate('/');
   };
 
   return (
@@ -51,7 +51,7 @@ function App() {
             element={
               <Sections
                 sectionId="platform"
-                onBackHome={() => navigate('/')}
+                onBackHome={handleBackHome}
               />
             }
           />
@@ -61,7 +61,7 @@ function App() {
             element={
               <Sections
                 sectionId="tools"
-                onBackHome={() => navigate('/')}
+                onBackHome={handleBackHome}
               />
             }
           />
@@ -71,7 +71,7 @@ function App() {
             element={
               <Sections
                 sectionId="resources"
-                onBackHome={() => navigate('/')}
+                onBackHome={handleBackHome}
               />
             }
           />
@@ -81,7 +81,7 @@ function App() {
             element={
               <Sections
                 sectionId="community"
-                onBackHome={() => navigate('/')}
+                onBackHome={handleBackHome}
               />
             }
           />
@@ -91,7 +91,7 @@ function App() {
             element={
               <Sections
                 sectionId="login"
-                onBackHome={() => navigate('/')}
+                onBackHome={handleBackHome}
               />
             }
           />
@@ -100,8 +100,8 @@ function App() {
             path="*"
             element={
               <Sections
-                sectionId="platform"
-                onBackHome={() => navigate('/')}
+                sectionId="not-found"
+                onBackHome={handleBackHome}
               />
             }
           />
