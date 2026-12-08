@@ -1,15 +1,16 @@
-
 import { useEffect, useState } from 'react';
 import './Booking.css';
 
-function BookingModal({ isOpen, onClose }) {
+function Booking({ isOpen, onClose }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [errors, setErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleClose = () => {
     setName('');
     setEmail('');
+    setErrors({});
     setIsSubmitted(false);
     onClose();
   };
@@ -32,10 +33,30 @@ function BookingModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (name.trim().length < 2) {
+      newErrors.name = 'Имя должно содержать минимум 2 символа';
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!email.trim()) {
+      newErrors.email = 'Введите email';
+    } else if (!emailPattern.test(email.trim())) {
+      newErrors.email = 'Введите корректный email';
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!name.trim() || !email.trim()) return;
+    if (!validateForm()) return;
 
     setIsSubmitted(true);
   };
@@ -44,6 +65,9 @@ function BookingModal({ isOpen, onClose }) {
     <div className="booking-overlay" onClick={handleClose}>
       <div
         className="booking-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-title"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="booking-header">
@@ -61,10 +85,13 @@ function BookingModal({ isOpen, onClose }) {
 
         {isSubmitted ? (
           <div className="booking-success">
-            <h2 className="booking-title">Заявка отправлена</h2>
+            <h2 className="booking-title" id="booking-title">
+              Заявка отправлена
+            </h2>
 
             <p className="booking-description">
-              Спасибо, {name}. Мы свяжемся с вами по адресу {email}.
+              Спасибо, {name.trim()}! Ваши контактные данные приняты.
+              Мы свяжемся с вами по адресу {email.trim()}.
             </p>
 
             <button
@@ -76,35 +103,54 @@ function BookingModal({ isOpen, onClose }) {
             </button>
           </div>
         ) : (
-          <form className="booking-form" onSubmit={handleSubmit}>
-            <h2 className="booking-title">Оставить заявку</h2>
+          <form className="booking-form" onSubmit={handleSubmit} noValidate>
+            <h2 className="booking-title" id="booking-title">
+              Оставить заявку
+            </h2>
 
             <p className="booking-description">
               Укажите контактные данные, чтобы получить доступ к платформе.
             </p>
 
-            <input
-              type="text"
-              className="booking-input"
-              placeholder="Ваше имя"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
+            <div className="booking-field">
+              <input
+                type="text"
+                className={`booking-input ${errors.name ? 'booking-input-error' : ''}`}
+                placeholder="Ваше имя"
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setErrors((prev) => ({ ...prev, name: '' }));
+                }}
+                aria-label="Ваше имя"
+                aria-invalid={Boolean(errors.name)}
+              />
 
-            <input
-              type="email"
-              className="booking-input"
-              placeholder="Email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
+              {errors.name && (
+                <span className="booking-error">{errors.name}</span>
+              )}
+            </div>
 
-            <button
-              type="submit"
-              className="btn-primary booking-submit"
-            >
+            <div className="booking-field">
+              <input
+                type="email"
+                className={`booking-input ${errors.email ? 'booking-input-error' : ''}`}
+                placeholder="Email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setErrors((prev) => ({ ...prev, email: '' }));
+                }}
+                aria-label="Email"
+                aria-invalid={Boolean(errors.email)}
+              />
+
+              {errors.email && (
+                <span className="booking-error">{errors.email}</span>
+              )}
+            </div>
+
+            <button type="submit" className="btn-primary booking-submit">
               Отправить
             </button>
           </form>
@@ -114,4 +160,4 @@ function BookingModal({ isOpen, onClose }) {
   );
 }
 
-export default BookingModal;
+export default Booking;
